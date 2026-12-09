@@ -25,8 +25,8 @@ export interface IExportSeries {
     Data: [number, number][]
 }
 
-/** Builds CSV rows from the line series currently displayed by the plot. */
-export function buildLineGraphCsvRows(series: IExportSeries[]): CsvRow[] {
+/** Builds CSV rows from the line series currently displayed by the plot, labeling timestamps with the system time zone. */
+export function buildLineGraphCsvRows(series: IExportSeries[], timeZone: string): CsvRow[] {
     const valueMaps = series.map(item => {
         const values = new Map<number, number>();
         item.Data.forEach(([timestamp, value]) => {
@@ -37,7 +37,7 @@ export function buildLineGraphCsvRows(series: IExportSeries[]): CsvRow[] {
     });
     const timestamps = _.sortBy(Array.from(new Set(valueMaps.flatMap(values => Array.from(values.keys())))));
     return [
-        ['Timestamp', ...series.map(item => item.Label)],
+        [`Timestamp (${timeZone})`, ...series.map(item => item.Label)],
         ...timestamps.map(timestamp => [
             // Timestamps are configured-system-time wall clock encoded as UTC, so format without a 'Z' suffix
             moment.utc(timestamp).format('YYYY-MM-DD[T]HH:mm:ss.SSS'),
