@@ -16,8 +16,13 @@
 //
 //******************************************************************************************************
 
+import { PQBrowser } from '../../../global';
+import { getTrendTimeWindow } from '../Utils/TrendDataRequest';
+
 export type CsvValue = string | number | null | undefined;
 export type CsvRow = CsvValue[];
+
+const fileNameTimeFormat = 'YYYY-MM-DD[T]HH-mm-ss';
 
 /** Serializes rows as an Excel-compatible UTF-8 CSV document. */
 export const serializeCsv = (rows: CsvRow[]): string =>
@@ -25,12 +30,12 @@ export const serializeCsv = (rows: CsvRow[]): string =>
         .map(row => row.map(value => escapeCsvField(value?.toString() ?? '')).join(','))
         .join('\r\n');
         
-/** Downloads CSV rows using a filename derived from the widget title. */
-export const downloadCsv = (rows: CsvRow[], title?: string): void => {
+/** Downloads CSV rows using a filename derived from the widget title and the time filter's window. */
+export const downloadCsv = (rows: CsvRow[], timeFilter: PQBrowser.IReportTimeFilter, title?: string): void => {
     const url = URL.createObjectURL(new Blob([serializeCsv(rows)], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = getCsvFileName(title);
+    link.download = getCsvFileName(timeFilter, title);
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -41,13 +46,14 @@ export const downloadCsv = (rows: CsvRow[], title?: string): void => {
 const escapeCsvField = (value: string): string =>
     /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 
-/** Returns a Windows-safe CSV filename while preserving valid custom title characters. */
-const getCsvFileName = (title?: string): string => {
+/** Returns a Windows-safe CSV filename, suffixed with the window's start and end times, while preserving valid custom title characters. */
+const getCsvFileName = (timeFilter: PQBrowser.IReportTimeFilter, title?: string): string => {
     const invalidCharacters = '<>:"/\\|?*';
     const safeTitle = Array.from(title ?? '').map(character =>
         character.charCodeAt(0) < 32 || invalidCharacters.includes(character) ? '_' : character
     ).join('').trim().replace(/[. ]+$/g, '');
     const isReserved = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/i.test(safeTitle);
     const fileName = safeTitle.length === 0 ? 'trend-data' : isReserved ? `_${safeTitle}` : safeTitle;
-    return `${fileName}.csv`;
+    const { startTime, endTime } = getTrendTimeWindow(timeFilter);
+    return `${fileName}_${startTime.format(fileNameTimeFormat)}_${endTime.format(fileNameTimeFormat)}.csv`;
 };

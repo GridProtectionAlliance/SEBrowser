@@ -103,8 +103,8 @@ const Statistics = React.memo((props: ITrendWidgetProps) => {
     }, [channelKey, props.TimeFilter]);
 
     const exportCsv = React.useCallback(() => {
-        downloadCsv(buildStatisticsCsvRows(sortedRows), props.Title);
-    }, [props.Title, sortedRows]);
+        downloadCsv(buildStatisticsCsvRows(sortedRows), props.TimeFilter, props.Title);
+    }, [props.TimeFilter, props.Title, sortedRows]);
 
     if (status === 'error')
         return <GraphError Height={props.Height} Title={props.Title}>{props.Controls}</GraphError>;

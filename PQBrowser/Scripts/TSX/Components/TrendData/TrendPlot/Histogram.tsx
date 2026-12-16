@@ -160,8 +160,8 @@ const Histogram = React.memo((props: ITrendWidgetProps) => {
     }, [props.SetChannelInfo]);
 
     const exportCsv = React.useCallback(() => {
-        if (data != null) downloadCsv(buildHistogramCsvRows(data), props.Title);
-    }, [data, props.Title]);
+        if (data != null) downloadCsv(buildHistogramCsvRows(data), props.TimeFilter, props.Title);
+    }, [data, props.TimeFilter, props.Title]);
 
     if (graphStatus === 'error')
         return <GraphError Height={height} Title={props.Title}>{props.Controls}</GraphError>;

@@ -24,7 +24,7 @@ import React from 'react';
 import _ from 'lodash';
 import moment from 'moment';
 import { PQBrowser, TrendSearch } from '../../../global';
-import { SelectTrendDataSettings, SelectGeneralSettings } from '../../../Store/SettingsSlice';
+import { SelectTrendDataSettings, SelectGeneralSettings, SelectTimeZone } from '../../../Store/SettingsSlice';
 import { useAppSelector } from './../../../hooks';
 import GraphError from './GraphError';
 import { Application } from '@gpa-gemstone/application-typings';
@@ -58,6 +58,7 @@ const LineGraph = React.memo((props: ITrendWidgetProps) => {
     const oldValues = React.useRef<{ ChannelInfo: TrendSearch.ISeriesSettings[], TimeFilter: PQBrowser.IReportTimeFilter }>({ ChannelInfo: [], TimeFilter: null });
     const trendDatasettings = useAppSelector(SelectTrendDataSettings);
     const generalSettings = useAppSelector(SelectGeneralSettings);
+    const timeZone = useAppSelector(SelectTimeZone);
 
     React.useEffect(() => {
         if (props.ChannelInfo == null || props.TimeFilter == null) return;
@@ -129,15 +130,15 @@ const LineGraph = React.memo((props: ITrendWidgetProps) => {
                 const settings = channelSettings[key];
                 const isPlotted = props.PlotFilter.find(option => option.Value === key)?.Selected ?? true;
                 if (settings?.HasData && (settings.Enabled ?? true) && isPlotted && chartData[key].length > 0)
-                    seriesToExport.push({ Label: settings.Label, Data: chartData[key] });
+                    seriesToExport.push({ Label: getExportLabel(series.Channel, key), Data: chartData[key] });
             });
         });
         return seriesToExport;
     }, [allChartData, graphStatus, props.ChannelInfo, props.PlotFilter]);
 
     const exportCsv = React.useCallback(() => {
-        downloadCsv(buildLineGraphCsvRows(exportSeries), props.Title);
-    }, [exportSeries, props.Title]);
+        downloadCsv(buildLineGraphCsvRows(exportSeries, timeZone), props.TimeFilter, props.Title);
+    }, [exportSeries, timeZone, props.TimeFilter, props.Title]);
 
     function loadTrendData(channels: number[], cachedData: Map<string, IChartData>, timeFilter: PQBrowser.IReportTimeFilter): JQuery.jqXHR<string> {
         setGraphStatus('loading');
@@ -269,5 +270,9 @@ const LineGraph = React.memo((props: ITrendWidgetProps) => {
                 </ToolTip>
             </div>);
 });
+
+/** Builds a CSV column header in the form "Meter Name - Channel Name - Series - Units". */
+const getExportLabel = (channel: TrendSearch.ITrendChannel | undefined, seriesKey: string): string =>
+    [channel?.MeterName, channel?.Name, seriesKey, channel?.Unit].join(' - ');
 
 export { LineGraph };
