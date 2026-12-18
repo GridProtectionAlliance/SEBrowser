@@ -125,7 +125,7 @@ const PlotSettingsTab = React.memo((props: IPlotSettingsProps) => {
     }
 
     return (
-        <div className="row" style={{ paddingLeft: 20, paddingRight: 20, paddingTop: 20, overflowY: 'scroll', maxHeight: 'calc(100vh - 284px)' }}>
+        <div className="row" style={{ margin: 0, paddingTop: 20, overflowY: 'auto', maxHeight: 'calc(100vh - 284px)' }}>
             <div className="col" style={{ width: '50%', height: "100%" }}>
                 <fieldset className="border" style={{ padding: '10px', height: '100%' }}>
                     <legend className="w-auto" style={{ fontSize: 'large' }}>Plot Settings:</legend>
